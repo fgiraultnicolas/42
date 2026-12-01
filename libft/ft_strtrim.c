@@ -53,6 +53,8 @@ char	*ft_strtrim(char const *s1, char const *set)
 	char	*const_new_str;
 	size_t	trim_len;
 
+	if (s1 == 0 || set == 0)
+		return (0);
 	i = 0;
 	trim_len = strtrim_len(s1, set);
 	new_str = malloc(sizeof(char) * (trim_len + 1));

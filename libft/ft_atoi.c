@@ -12,34 +12,6 @@
 
 #include "libft.h"
 
-static int	ft_strlen_atoi(const char *str)
-{
-	int	i;
-
-	i = 0;
-	while (*str == ' ' || (*str >= 9 && *str <= 13) || *str == '+'
-		|| *str == '-'
-		|| *str == '0')
-		str++;
-	while (*str >= '0' && *str <= '9')
-	{
-		str++;
-		i++;
-	}
-	return (i);
-}
-
-static int	ft_recursive_power(int nb, int power)
-{
-	if (power < 0)
-		return (0);
-	if (power == 0)
-		return (1);
-	if (power == 1)
-		return (nb);
-	return (nb * ft_recursive_power(nb, (power - 1)));
-}
-
 static const char	*skip(const char *str, int *minus_bool)
 {
 	while (*str == ' ' || (*str >= 9 && *str <= 13))
@@ -60,16 +32,13 @@ int	ft_atoi(const char *str)
 {
 	int	minus_bool;
 	int	nb;
-	int	power;
 
 	minus_bool = 0;
 	str = skip(str, &minus_bool);
-	power = ft_strlen_atoi(str);
 	nb = 0;
 	while (*str >= '0' && *str <= '9')
 	{
-		nb += (*str - '0') * ft_recursive_power(10, power - 1);
-		power--;
+		nb = nb * 10 + (*str - '0');
 		str++;
 	}
 	if (minus_bool == 0)

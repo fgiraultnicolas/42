@@ -60,13 +60,14 @@ static char	**helper(char const *s, char c, char **split_str, char **cs)
 		if (*s != '\0')
 		{
 			*split_str = copy_word(s, c, 0, 0);
-			if (split_str == 0)
+			if (*split_str == 0)
 			{
-				while (split_str >= cs)
+				while (split_str > cs)
 				{
-					free(split_str);
 					split_str--;
+					free(*split_str);
 				}
+				free(cs);
 				return (0);
 			}
 			split_str++;
