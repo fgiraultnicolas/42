@@ -10,8 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "libft.h"
-
 static const char	*skip(const char *str, int *minus_bool)
 {
 	while (*str == ' ' || (*str >= 9 && *str <= 13))
