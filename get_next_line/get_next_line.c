@@ -12,92 +12,24 @@
 
 #include "get_next_line.h"
 
-t_list	*ft_lstnew(void *content)
-{
-	t_list	*lst;
-
-	lst = malloc(sizeof(t_list));
-	if (lst == 0)
-		return (0);
-	lst->content = content;
-	lst->next = 0;
-	return (lst);
-}
-
-void	ft_lstadd_back(t_list **lst, t_list *new)
-{
-	t_list	*tmp;
-
-	if (lst == 0 || new == 0)
-		return ;
-	if (*lst == 0)
-	{
-		*lst = new;
-		new->next = 0;
-		return ;
-	}
-	tmp = *lst;
-	while (tmp->next != 0)
-		tmp = tmp->next;
-	tmp->next = new;
-	new->next = 0;
-	return ;
-}
-
-void	ft_strcat(char *dest, char *src)
-{
-	size_t	i;
-	size_t	j;
-
-	i = 0;
-	j = 0;
-	while (dest[i] != '\0')
-		i++;
-	while (src[j] != '\0')
-	{
-		dest[i] = src[j];
-		i++;
-		j++;
-	}
-	dest[i] = '\0';
-}
-
-char	*file_to_str(int fd)
-{
-	char	buf_tmp[READ_SIZE];
-	size_t	bytes_read;
-	size_t	last_bytes_read;
-	t_list	*flst;
-	char	*str;
-
-	bytes_read = 0;
-	while (last_bytes_read != 0)
-	{
-		last_bytes_read = read(fd, buf_tmp, READ_SIZE);
-		ft_lstadd_back(&flst, ft_lstnew(buf_tmp));
-		bytes_read += last_bytes_read;
-	}
-	str = malloc(sizeof(char) * bytes_read);
-	while (flst != 0)
-	{
-		ft_strcat(str, flst->content);
-		flst = flst->next;
-	}
-	return (str);
-}
-
 char	*get_next_line(int fd)
 {
 	static size_t	current_line = 0;
-	size_t			line_count;
-	char			*l;
+	static size_t	end_bool = 0;
+	size_t			l;
+	char			*file_str;
+	char			*line;
 
 	current_line++;
-	line_count = 0;
-	l = file_to_str(fd);
-	while (line_count < current_line)
-	{
-
-		line_count++;
-	}
+	file_str = file_to_str(fd);
+	l = 0;
+	if (end_bool == 1)
+		return (0);
+	if (current_line == 1)
+		line = gnu_strdup(line, file_str, &l);
+	else
+		line = helper(l, file_str, line, current_line);
+	end_bool = l;
+	current_line++;
+	return (line);
 }

@@ -10,14 +10,14 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef HEADER_H
-#define HEADER_H
+#ifndef GET_NEXT_LINE_H
+# define GET_NEXT_LINE_H
 
 // includes
 
-#include <stdlib.h>
-#include <unistd.h>
-#include <stddef.h>
+# include <stdlib.h>
+# include <unistd.h>
+# include <stddef.h>
 
 // defines
 
@@ -25,7 +25,7 @@
 
 // structures
 
-typedef struct	s_list
+typedef struct s_list
 {
 	char	*content;
 	s_list	*next;
@@ -34,5 +34,10 @@ typedef struct	s_list
 // prototypes
 
 char	*get_next_line(int fd);
+char	*helper(size_t l, char *file_str, char *line, size_t current_line);
+char	*gnu_strdup(char *dst, char *src, size_t *local_end_bool);
+char	*file_to_str(int fd);
+void	ft_strcat(char *dest, char *src);
+void	ft_lstadd_back_new(t_list **lst, void *content);
 
 #endif
