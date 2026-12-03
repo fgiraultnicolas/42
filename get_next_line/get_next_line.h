@@ -34,10 +34,10 @@ typedef struct s_list
 // prototypes
 
 char	*get_next_line(int fd);
-char	*helper(size_t l, char *file_str, char *line, size_t current_line);
-char	*gnu_strdup(char *dst, char *src, size_t *local_end_bool);
-char	*file_to_str(int fd);
-void	ft_strcat(char *dest, char *src);
 void	ft_lstadd_back_new(t_list **lst, void *content);
+void	ft_lstclear_no_del(t_list **lst);
+void	bufloop(char *buf[READ_SIZE + 1], int *newline_bool, size_t *len, s_list **lst_line);
+void	line_builder(t_list *lst_line, size_t len, char **line);
+void	helper(int fd, char **stmp, int *stmp_bool, char **line);
 
 #endif

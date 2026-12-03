@@ -14,99 +14,114 @@
 
 void	ft_lstadd_back_new(t_list **lst, void *content)
 {
+	t_list	*newlst;
 	t_list	*tmp;
-	t_list	*new;
 
-	new = malloc(sizeof(t_list));
-	if (new == 0)
+	newlst = malloc(sizeof(t_list));
+	if (newlst == 0)
 		return ;
-	new->content = content;
-	new->next = 0;
+	newlst->content = content;
+	newlst->next = 0;
 	if (*lst == 0)
 	{
-		*lst = new;
-		new->next = 0;
+		*lst = newlst;
 		return ;
 	}
 	tmp = *lst;
 	while (tmp->next != 0)
 		tmp = tmp->next;
-	tmp->next = new;
-	new->next = 0;
+	tmp->next = newlst;
 	return ;
 }
 
-void	ft_strcat(char *dest, char *src)
+void	ft_lstclear_no_del(t_list **lst)
+{
+	t_list	*tmp1;
+	t_list	*tmp2;
+
+	if (lst == 0)
+		return ;
+	tmp1 = *lst;
+	*lst = 0;
+	while (tmp1 != 0)
+	{
+		tmp2 = tmp1->next;
+		free(tmp1);
+		tmp1 = tmp2;
+	}
+}
+
+void	bufloop(char *buf[READ_SIZE+ 1], int *newline_bool, size_t *len, s_list **lst_line)
 {
 	size_t	i;
 	size_t	j;
+	char	tmp[READ_SIZE + 1];
 
 	i = 0;
+	while (*buf[i] != '\0' && *newline_bool != 1)
+	{
+		*len++;
+		tmp[i] = *buf[i];
+		if (*buf[i] == '\n')
+		{
+			j = 0;
+			while (*buf[i + 1] != '\0')
+			{
+				i++;
+				stmp[j] = *buf[i];
+				j++;
+			}
+			stmp[j + 1] = '\0';
+			*newline_bool = 1;
+			stmp_bool = 1;
+		}
+		i++;
+	}
+	tmp[i] = '\0';
+	ft_lstadd_back_new(lst_line, &tmp);
+}
+
+void	line_builder(t_list *lst_line, size_t len, char **line)
+{
+	size_t	i;
+	size_t	j;
+	t_list	*lst_tmp;
+
 	j = 0;
-	while (dest[i] != '\0')
-		i++;
-	while (src[j] != '\0')
+	lst_tmp = lst_line;
+	*line = malloc(sizeof(char) * (len + 1));
+	while (lst_tmp->next != 0)
 	{
-		dest[i] = src[j];
-		i++;
-		j++;
+		i = 0;
+		while (lst_tmp->content[i] != '\0')
+		{
+			*line[j] = lst_tmp->content[i];
+			i++;
+			j++;
+		}
+		lst_tmp = lst_tmp->next;
 	}
-	dest[i] = '\0';
+	ft_lstclear_no_del(&lst_line);
+	*line[j] = '\0';
 }
 
-char	*file_to_str(int fd)
+void	helper(int fd, char **stmp, int *stmp_bool, char **line)
 {
-	char	buf_tmp[READ_SIZE];
-	size_t	bytes_read;
-	size_t	last_bytes_read;
-	t_list	*flst;
-	char	*str;
+	char buf[READ_SIZE + 1];
+	int newline_bool;
+	t_list	*lst_line;
+	size_t	len;
 
-	bytes_read = 0;
-	while (last_bytes_read != 0)
+	len = 0;
+	newline_bool = 0;
+	if (*stmp_bool == 1)
+		bufloop(stmp, &newline_bool, &len, &lst_line);
+	*stmp_bool = 0;
+	while (newline_bool == 0)
 	{
-		last_bytes_read = read(fd, buf_tmp, READ_SIZE);
-		ft_lstadd_back_new(&flst, buf_tmp);
-		bytes_read += last_bytes_read;
+		read(fd, buf, READ_SIZE);
+		buf[READ_SIZE] = '\0';
+		bufloop(&buf, &newline_bool, &len, &lst_line);
 	}
-	str = malloc(sizeof(char) * bytes_read);
-	while (flst != 0)
-	{
-		ft_strcat(str, flst->content);
-		flst = flst->next;
-	}
-	return (str);
-}
-
-char	*gnu_strdup(char *dst, char *src, size_t *local_end_bool)
-{
-	size_t			l;
-
-	l = 0;
-	while (src[l] != '\n' || src[l] != '\0')
-		l++;
-	if (src[l] == '\0')
-		*local_end_bool = 1;
-	dst = malloc(sizeof(char) * (l + 1));
-	l = 0;
-	while (src[l] != '\0' || src[l] != '\n')
-	{
-		dst[l] = src[l];
-		l++;
-	}
-	dst[l] = '\0';
-	return (dst);
-}
-
-char	*helper(size_t l, char *file_str, char *line, size_t current_line)
-{
-	l = 0;
-	while (l < current_line)
-	{
-		if (*file_str == '\n')
-			l++;
-		file_str++;
-	}
-	line = gnu_strdup(line, file_str, &l);
-	return (line);
+	line_builder(lst_line, len, line);
 }
