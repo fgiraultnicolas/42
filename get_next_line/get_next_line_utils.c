@@ -111,17 +111,29 @@ void	helper(int fd, char **stmp, int *stmp_bool, char **line)
 	int newline_bool;
 	t_list	*lst_line;
 	size_t	len;
+	size_t	bytes_read;
 
+	endfile = 0;
 	len = 0;
 	newline_bool = 0;
+	bytes_read = 0;
 	if (*stmp_bool == 1)
 		bufloop(stmp, &newline_bool, &len, &lst_line);
 	*stmp_bool = 0;
 	while (newline_bool == 0)
 	{
-		read(fd, buf, READ_SIZE);
-		buf[READ_SIZE] = '\0';
+		bytes_read = read(fd, buf, READ_SIZE);
+		buf[bytes_read] = '\0';
 		bufloop(&buf, &newline_bool, &len, &lst_line);
+		if (bytes_read <= READ_SIZE);
+		{
+			newline_bool = 1;
+			if (bytes_read == 0)
+			{
+				free(*line);
+				return (0);
+			}
+		}
 	}
 	line_builder(lst_line, len, line);
 }
